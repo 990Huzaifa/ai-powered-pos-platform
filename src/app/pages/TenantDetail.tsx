@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router";
 import { apiJson } from "../utils/api";
+import { callingCodeForCountry, callingCodeOptions, splitDisplayPhone } from "../utils/phone";
 import { StatusBadge } from "../components/StatusBadge";
 import {
   ArrowLeft,
@@ -240,8 +241,26 @@ type WhatsappAccountListResponse = {
 
 type WhatsappAccountFormPayload = {
   displayPhoneNumber: string;
+  phoneCountry: string;
   phoneCountryCode: string;
   phoneNationalNumber: string;
+};
+
+const emptyWhatsappForm: WhatsappAccountFormPayload = {
+  displayPhoneNumber: "",
+  phoneCountry: "",
+  phoneCountryCode: "",
+  phoneNationalNumber: "",
+};
+
+const whatsappFormFromDisplay = (displayPhoneNumber: string, current?: WhatsappAccountFormPayload): WhatsappAccountFormPayload => {
+  const split = splitDisplayPhone(displayPhoneNumber);
+  return {
+    displayPhoneNumber,
+    phoneCountry: split.country || current?.phoneCountry || "",
+    phoneCountryCode: split.phoneCountryCode,
+    phoneNationalNumber: split.phoneNationalNumber,
+  };
 };
 
 const formatDateTime = (value?: string | null) => {
@@ -362,6 +381,9 @@ export default function TenantDetail() {
   const [settingsLoading, setSettingsLoading] = useState(false);
   const [settingsError, setSettingsError] = useState("");
   const [settingsSaving, setSettingsSaving] = useState(false);
+  const [industryType, setIndustryType] = useState("BRAND");
+  const [industrySaving, setIndustrySaving] = useState(false);
+  const [industryError, setIndustryError] = useState("");
   const [theme, setTheme] = useState<TenantThemeResponse | null>(null);
   const [themeLoading, setThemeLoading] = useState(false);
   const [themeError, setThemeError] = useState("");
@@ -389,11 +411,7 @@ export default function TenantDetail() {
   const [showWhatsappFormModal, setShowWhatsappFormModal] = useState(false);
   const [whatsappFormMode, setWhatsappFormMode] = useState<"create" | "edit">("create");
   const [editingWhatsappAccountId, setEditingWhatsappAccountId] = useState<string | null>(null);
-  const [whatsappForm, setWhatsappForm] = useState<WhatsappAccountFormPayload>({
-    displayPhoneNumber: "",
-    phoneCountryCode: "",
-    phoneNationalNumber: "",
-  });
+  const [whatsappForm, setWhatsappForm] = useState<WhatsappAccountFormPayload>(emptyWhatsappForm);
   const [whatsappFormError, setWhatsappFormError] = useState("");
   const [whatsappSubmitting, setWhatsappSubmitting] = useState(false);
   const [showWhatsappViewModal, setShowWhatsappViewModal] = useState(false);
@@ -445,6 +463,7 @@ export default function TenantDetail() {
       try {
         const response = await apiJson<TenantViewResponse>(`platform/tenant/${currentTenantId}`);
         setTenant(response);
+        setIndustryType(response.industryType || "BRAND");
         setTenantStatus(response.status === "SUSPENDED" ? "SUSPENDED" : "PROVISIONED");
       } catch (error) {
         setTenantError(error instanceof Error ? error.message : "Failed to load tenant.");
@@ -525,11 +544,7 @@ export default function TenantDetail() {
   const openWhatsappAddModal = () => {
     setWhatsappFormMode("create");
     setEditingWhatsappAccountId(null);
-    setWhatsappForm({
-      displayPhoneNumber: "",
-      phoneCountryCode: "",
-      phoneNationalNumber: "",
-    });
+    setWhatsappForm(emptyWhatsappForm);
     setWhatsappFormError("");
     setShowWhatsappFormModal(true);
   };
@@ -537,11 +552,7 @@ export default function TenantDetail() {
   const openWhatsappEditModal = (account: WhatsappAccount | WhatsappAccountDetail) => {
     setWhatsappFormMode("edit");
     setEditingWhatsappAccountId(account.id);
-    setWhatsappForm({
-      displayPhoneNumber: account.displayPhoneNumber,
-      phoneCountryCode: account.phoneCountryCode,
-      phoneNationalNumber: account.phoneNationalNumber,
-    });
+    setWhatsappForm(whatsappFormFromDisplay(account.displayPhoneNumber));
     setWhatsappFormError("");
     setShowWhatsappViewModal(false);
     setShowWhatsappFormModal(true);
@@ -898,6 +909,26 @@ export default function TenantDetail() {
       setActionError(error instanceof Error ? error.message : `Failed to ${nextAction} tenant.`);
     } finally {
       setActionLoading(null);
+    }
+  };
+
+  const saveIndustry = async () => {
+    if (!tenantId) return;
+
+    setIndustrySaving(true);
+    setIndustryError("");
+
+    try {
+      const response = await apiJson<TenantViewResponse>(`platform/tenant/${tenantId}`, {
+        method: "PUT",
+        body: JSON.stringify({ industryType }),
+      });
+      setTenant(response);
+      setIndustryType(response.industryType || industryType);
+    } catch (error) {
+      setIndustryError(error instanceof Error ? error.message : "Failed to update industry.");
+    } finally {
+      setIndustrySaving(false);
     }
   };
 
@@ -1796,6 +1827,30 @@ export default function TenantDetail() {
               ) : settings ? (
                 <div className="space-y-4">
                   <div>
+                    <label className="mb-2 block text-sm font-medium text-gray-700">Industry</label>
+                    <div className="flex max-w-md items-center gap-2">
+                      <select
+                        value={industryType}
+                        onChange={(e) => setIndustryType(e.target.value)}
+                        className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-foreground"
+                      >
+                        <option value="BRAND">Brand</option>
+                        <option value="SALOON">Saloon</option>
+                        <option value="CLINIC">Clinic</option>
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => void saveIndustry()}
+                        disabled={industrySaving}
+                        className="rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-white disabled:opacity-70"
+                      >
+                        {industrySaving ? "Saving..." : "Save"}
+                      </button>
+                    </div>
+                    {industryError ? <p className="mt-1 text-xs text-red-600">{industryError}</p> : null}
+                  </div>
+
+                  <div>
                     <label className="mb-2 block text-sm font-medium text-gray-700">Timezone</label>
                     <input
                       type="text"
@@ -2606,7 +2661,7 @@ export default function TenantDetail() {
                 <input
                   type="text"
                   value={whatsappForm.displayPhoneNumber}
-                  onChange={(e) => setWhatsappForm((current) => ({ ...current, displayPhoneNumber: e.target.value }))}
+                  onChange={(e) => setWhatsappForm((current) => whatsappFormFromDisplay(e.target.value, current))}
                   placeholder="+923001234567"
                   className="w-full px-3 py-2 border rounded-lg text-sm"
                   style={{ borderColor: 'rgba(0, 0, 0, 0.15)' }}
@@ -2614,23 +2669,39 @@ export default function TenantDetail() {
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1.5" style={{ color: '#0a0a0a' }}>Phone Country Code</label>
-                <input
-                  type="text"
-                  value={whatsappForm.phoneCountryCode}
-                  onChange={(e) => setWhatsappForm((current) => ({ ...current, phoneCountryCode: e.target.value }))}
-                  placeholder="+92"
+                <select
+                  value={whatsappForm.phoneCountry}
+                  onChange={(e) => {
+                    const country = e.target.value;
+                    const callingCode = callingCodeForCountry(country);
+                    setWhatsappForm((current) => ({
+                      ...current,
+                      phoneCountry: country,
+                      phoneCountryCode: callingCode,
+                      displayPhoneNumber: callingCode
+                        ? `${callingCode}${current.phoneNationalNumber}`
+                        : current.displayPhoneNumber,
+                    }));
+                  }}
                   className="w-full px-3 py-2 border rounded-lg text-sm"
                   style={{ borderColor: 'rgba(0, 0, 0, 0.15)' }}
-                />
+                >
+                  <option value="">Select country</option>
+                  {callingCodeOptions.map((option) => (
+                    <option key={option.country} value={option.country}>
+                      {option.name} ({option.callingCode})
+                    </option>
+                  ))}
+                </select>
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1.5" style={{ color: '#0a0a0a' }}>Phone National Number</label>
                 <input
                   type="text"
                   value={whatsappForm.phoneNationalNumber}
-                  onChange={(e) => setWhatsappForm((current) => ({ ...current, phoneNationalNumber: e.target.value }))}
+                  readOnly
                   placeholder="3001234567"
-                  className="w-full px-3 py-2 border rounded-lg text-sm"
+                  className="w-full px-3 py-2 border rounded-lg text-sm bg-gray-50"
                   style={{ borderColor: 'rgba(0, 0, 0, 0.15)' }}
                 />
               </div>

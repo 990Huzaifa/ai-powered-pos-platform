@@ -4,6 +4,7 @@ import { Download, Filter, Loader2, Plus, RefreshCw, Search, X, CheckCircle2, XC
 import { StatusBadge } from "../components/StatusBadge";
 import { apiJson } from "../utils/api";
 import { PLATFORM_DOMAIN } from "../utils";
+import { callingCodeForCountry, callingCodeOptions, splitDisplayPhone } from "../utils/phone";
 
 type TenantProvisioningItem = {
   tenantId: string;
@@ -47,6 +48,7 @@ type TenantFormState = {
   phoneNumber: string;
   address: string;
   displayPhoneNumber: string;
+  phoneCountry: string;
   phoneCountryCode: string;
   phoneNationalNumber: string;
 };
@@ -60,6 +62,7 @@ const initialTenantFormState: TenantFormState = {
   phoneNumber: "",
   address: "",
   displayPhoneNumber: "",
+  phoneCountry: "",
   phoneCountryCode: "",
   phoneNationalNumber: "",
 };
@@ -184,6 +187,29 @@ export default function TenantList() {
 
   const updateTenantForm = <K extends keyof TenantFormState>(field: K, value: TenantFormState[K]) => {
     setTenantForm((current) => ({ ...current, [field]: value }));
+  };
+
+  const updateDisplayPhone = (value: string) => {
+    const split = splitDisplayPhone(value);
+    setTenantForm((current) => ({
+      ...current,
+      displayPhoneNumber: value,
+      phoneCountry: split.country || current.phoneCountry,
+      phoneCountryCode: split.phoneCountryCode,
+      phoneNationalNumber: split.phoneNationalNumber,
+    }));
+  };
+
+  const updatePhoneCountry = (country: string) => {
+    const callingCode = callingCodeForCountry(country);
+    setTenantForm((current) => ({
+      ...current,
+      phoneCountry: country,
+      phoneCountryCode: callingCode,
+      displayPhoneNumber: callingCode
+        ? `${callingCode}${current.phoneNationalNumber}`
+        : current.displayPhoneNumber,
+    }));
   };
 
   const closeCreateModal = () => {
@@ -690,7 +716,7 @@ export default function TenantList() {
                       <input
                         type="text"
                         value={tenantForm.displayPhoneNumber}
-                        onChange={(e) => updateTenantForm("displayPhoneNumber", e.target.value)}
+                        onChange={(e) => updateDisplayPhone(e.target.value)}
                         placeholder="+923001234567"
                         className="w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:border-transparent transition-all"
                         style={{
@@ -702,26 +728,31 @@ export default function TenantList() {
                     </div>
                     <div>
                       <label className="block text-sm font-medium mb-2" style={{ color: "#0a0a0a" }}>Phone Country Code *</label>
-                      <input
-                        type="text"
-                        value={tenantForm.phoneCountryCode}
-                        onChange={(e) => updateTenantForm("phoneCountryCode", e.target.value)}
-                        placeholder="+92"
+                      <select
+                        value={tenantForm.phoneCountry}
+                        onChange={(e) => updatePhoneCountry(e.target.value)}
                         className="w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:border-transparent transition-all"
                         style={{
                           borderColor: "rgba(0, 0, 0, 0.15)",
                           backgroundColor: "#FAFBFC",
                           "--tw-ring-color": "#0a0a0a",
                         } as React.CSSProperties}
-                      />
+                      >
+                        <option value="">Select country</option>
+                        {callingCodeOptions.map((option) => (
+                          <option key={option.country} value={option.country}>
+                            {option.name} ({option.callingCode})
+                          </option>
+                        ))}
+                      </select>
                     </div>
                     <div>
                       <label className="block text-sm font-medium mb-2" style={{ color: "#0a0a0a" }}>Phone National Number *</label>
                       <input
                         type="text"
                         value={tenantForm.phoneNationalNumber}
-                        onChange={(e) => updateTenantForm("phoneNationalNumber", e.target.value)}
-                        placeholder="3001234567"
+                        readOnly
+                        placeholder="Filled from display phone"
                         className="w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:border-transparent transition-all"
                         style={{
                           borderColor: "rgba(0, 0, 0, 0.15)",
