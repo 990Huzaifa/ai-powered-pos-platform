@@ -29,7 +29,7 @@ type InvoiceStatus = "DRAFT" | "ISSUED" | "PAID" | "FAILED" | "OVERDUE" | "PENDI
 type AddonType = "recurring" | "one-time" | "usage-based";
 
 type LimitKey = "storage" | "api_calls" | "users" | "custom";
-type PlanLimitKey = "USER" | "STORAGE" | "BUSINESS" | "EMPLOYEES" | "SQL_AGENT_DAILY" | "SQL_AGENT_MONTHLY" | "WHATSAPP" | "DAILY_BACKUP";
+type PlanLimitKey = "USER" | "STORAGE" | "BUSINESS" | "EMPLOYEES" | "SQL_AGENT_DAILY" | "SQL_AGENT_MONTHLY" | "WHATSAPP" | "DAILY_BACKUP" | "BRANCHES" | "BRAND";
 type AddonLimitKey = "USER" | "STORAGE" | "BUSINESS" | "EMPLOYEES" | "SQL_AGENT_DAILY" | "SQL_AGENT_MONTHLY" | "WHATSAPP" | "DAILY_BACKUP";
 type BillingCycle = "MONTHLY" | "YEARLY"
 
@@ -194,7 +194,7 @@ type AddonFormState = {
 };
 
 const initialPlanLimitRow: PlanFormLimit = { limitKey: "", limitValue: "" };
-const PLAN_LIMIT_KEY_OPTIONS: PlanLimitKey[] = ["USER", "STORAGE", "BUSINESS", "EMPLOYEES", "SQL_AGENT_DAILY", "SQL_AGENT_MONTHLY", "WHATSAPP", "DAILY_BACKUP"];
+const PLAN_LIMIT_KEY_OPTIONS: PlanLimitKey[] = ["USER", "STORAGE", "BUSINESS", "EMPLOYEES", "SQL_AGENT_DAILY", "SQL_AGENT_MONTHLY", "WHATSAPP", "DAILY_BACKUP", "BRANCHES", "BRAND"];
 
 const initialPlanFormState: PlanFormState = {
   title: "",
