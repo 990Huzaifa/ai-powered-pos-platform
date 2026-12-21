@@ -165,7 +165,7 @@ export default function Dashboard() {
     <div className="p-8 space-y-8">
       <div>
         <h1 className="text-foreground">Dashboard</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Welcome to Salevince Platform Control Plane</p>
+        <p className="mt-1 text-sm text-muted-foreground">Welcome to POS Platform Control Plane</p>
         {error ? <p className="mt-2 text-sm text-red-600">{error}</p> : null}
       </div>
 

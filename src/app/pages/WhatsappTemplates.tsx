@@ -1113,7 +1113,7 @@ export default function WhatsAppTemplates() {
                           type="text"
                           value={formData.metaTemplateName}
                           onChange={(e) => setFormData({ ...formData, metaTemplateName: e.target.value })}
-                          placeholder="e.g., salesvince_invoice_created"
+                          placeholder="e.g., knowhere_invoice_created"
                           className="w-full px-3 py-2 border rounded-lg text-sm"
                           style={{ borderColor: 'rgba(0, 0, 0, 0.15)' }}
                         />
@@ -1259,7 +1259,7 @@ export default function WhatsAppTemplates() {
                       type="text"
                       value={formData.footerText}
                       onChange={(e) => setFormData({ ...formData, footerText: e.target.value })}
-                      placeholder="e.g., Powered by Salesvince ERP"
+                      placeholder="e.g., Powered by Knowhere Systems"
                       className="w-full px-3 py-2 border rounded-lg text-sm"
                       style={{ borderColor: 'rgba(0, 0, 0, 0.15)' }}
                     />

@@ -21,8 +21,8 @@ import {
   FileText,
 } from "lucide-react";
 import { useNavigate } from "react-router";
-import logo from "figma:asset/c9eb705c262b44e040c81098d26d37c195fe9678.png";
-import { APP_NAME } from "../utils";
+import logo from "../../assets/knowhere-logo.svg";
+import { APP_NAME, COMPANY_NAME } from "../utils";
 import { clearAuthSession, getAuthSession } from "../utils/auth";
 import {
   loadPlatformNotifications,
@@ -82,7 +82,7 @@ export default function Layout() {
   const [markingNotificationId, setMarkingNotificationId] = useState<string | null>(null);
   const [bellRinging, setBellRinging] = useState(false);
   const displayName = session?.user.fullName || "Super Admin";
-  const email = session?.user.email || "admin@salevince.com";
+  const email = session?.user.email || "admin@knowheresystems.com";
   const unreadCount = notifications.filter((notification) => !notification.isRead).length;
 
   const reloadNotifications = async () => {
@@ -254,10 +254,10 @@ export default function Layout() {
         {/* Logo */}
         <div className="h-16 flex items-center px-6 border-b" style={{ borderColor: 'rgba(255, 255, 255, 0.08)' }}>
           <div className="flex items-center gap-3">
-            <img src={logo} alt="Salevince" className="size-8" />
+            <img src={logo} alt={APP_NAME} className="size-8 rounded-lg" />
             <div>
               <div className="text-sm font-semibold text-white">{APP_NAME}</div>
-              <div className="text-xs" style={{ color: 'rgba(255, 255, 255, 0.5)' }}>Control Panel</div>
+              <div className="text-xs" style={{ color: 'rgba(255, 255, 255, 0.5)' }}>{COMPANY_NAME}</div>
             </div>
           </div>
         </div>

@@ -11,7 +11,7 @@ import {
   Shield,
   Sparkles,
 } from "lucide-react";
-import { APP_NAME, APP_URL } from "../utils";
+import { APP_NAME, APP_URL, COMPANY_NAME } from "../utils";
 import { buildApiUrl } from "../utils/helper";
 import { getAuthSession, setAuthSession } from "../utils/auth";
 
@@ -115,7 +115,7 @@ export default function MasterLogin() {
             style={{ borderColor: "rgba(255,255,255,0.14)", backgroundColor: "rgba(255,255,255,0.06)" }}
           >
             <Sparkles className="size-4" />
-            Master control access
+            {COMPANY_NAME}
           </div>
 
           <div className="mt-10 max-w-xl">
@@ -166,7 +166,7 @@ export default function MasterLogin() {
             </div>
             <div>
               <div className="font-semibold">{APP_NAME}</div>
-              <div className="text-sm" style={{ color: "rgba(255,255,255,0.65)" }}>Master Login</div>
+              <div className="text-sm" style={{ color: "rgba(255,255,255,0.65)" }}>{COMPANY_NAME}</div>
             </div>
           </div>
 
