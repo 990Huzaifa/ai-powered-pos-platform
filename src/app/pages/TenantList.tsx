@@ -57,7 +57,7 @@ const initialTenantFormState: TenantFormState = {
   planId: null,
   displayName: "",
   name: "",
-  industryType: "BRAND",
+  industryType: "RESTAURANT",
   emailAddress: "",
   phoneNumber: "",
   address: "",
@@ -643,7 +643,7 @@ export default function TenantList() {
                         backgroundPosition: "right 1rem center",
                       } as React.CSSProperties}
                     >
-                      <option value="BRAND">Brand</option>
+                      <option value="RESTAURANT">Restaurant</option>
                       <option value="SALOON">Saloon</option>
                       <option value="CLINIC">Clinic</option>
                     </select>

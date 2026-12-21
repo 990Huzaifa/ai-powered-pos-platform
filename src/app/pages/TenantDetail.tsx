@@ -381,7 +381,7 @@ export default function TenantDetail() {
   const [settingsLoading, setSettingsLoading] = useState(false);
   const [settingsError, setSettingsError] = useState("");
   const [settingsSaving, setSettingsSaving] = useState(false);
-  const [industryType, setIndustryType] = useState("BRAND");
+  const [industryType, setIndustryType] = useState("RESTAURANT");
   const [industrySaving, setIndustrySaving] = useState(false);
   const [industryError, setIndustryError] = useState("");
   const [theme, setTheme] = useState<TenantThemeResponse | null>(null);
@@ -463,7 +463,7 @@ export default function TenantDetail() {
       try {
         const response = await apiJson<TenantViewResponse>(`platform/tenant/${currentTenantId}`);
         setTenant(response);
-        setIndustryType(response.industryType || "BRAND");
+        setIndustryType(response.industryType === "BRAND" || !response.industryType ? "RESTAURANT" : response.industryType);
         setTenantStatus(response.status === "SUSPENDED" ? "SUSPENDED" : "PROVISIONED");
       } catch (error) {
         setTenantError(error instanceof Error ? error.message : "Failed to load tenant.");
@@ -924,7 +924,7 @@ export default function TenantDetail() {
         body: JSON.stringify({ industryType }),
       });
       setTenant(response);
-      setIndustryType(response.industryType || industryType);
+      setIndustryType(response.industryType === "BRAND" || !response.industryType ? "RESTAURANT" : response.industryType);
     } catch (error) {
       setIndustryError(error instanceof Error ? error.message : "Failed to update industry.");
     } finally {
@@ -1834,7 +1834,7 @@ export default function TenantDetail() {
                         onChange={(e) => setIndustryType(e.target.value)}
                         className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-foreground"
                       >
-                        <option value="BRAND">Brand</option>
+                        <option value="RESTAURANT">Restaurant</option>
                         <option value="SALOON">Saloon</option>
                         <option value="CLINIC">Clinic</option>
                       </select>
